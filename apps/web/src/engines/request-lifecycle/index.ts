@@ -89,7 +89,7 @@ export const STAGES: { id: Stage; title: string; what: string; concepts: { label
     title: '0. API server',
     what: 'Applies the chat template to system rules + turns 1 to 12 + your new question, tokenizes it, and puts the request in a queue.',
     concepts: [
-      { label: 'tokens', anchor: 'five-words-you-need-first' },
+      { label: 'tokens', anchor: 'tokens' },
       { label: 'context window', anchor: 'context-window' },
     ],
   },

@@ -5,12 +5,17 @@ import { kvBytesPerToken, weightBytes } from '@/engines/memory-math'
 
 /** Numbers quoted in the primer, all from tested engines (memory-math, journey-tour). */
 const l8 = getModel('llama-3.1-8b')
+const l70 = getModel('llama-3.1-70b')
 const h100 = getHardware('h100-sxm')
 const round = (x: number, d = 2) => Math.round(x * 10 ** d) / 10 ** d
 
 export const PR = {
   bf16GB: round(weightBytes(l8, 'bf16') / 1e9),
   int4GB: round(weightBytes(l8, 'int4') / 1e9),
+  /** Llama 3.1 70B weights in BF16: too big for one 80 GB GPU. */
+  l70bf16GB: round(weightBytes(l70, 'bf16') / 1e9),
+  /** Marketing memory of the GPU the primer uses as its example. */
+  gpuMemGB: h100.memoryGB,
   kvPerTokenKiB: kvBytesPerToken(l8, 'bf16') / 1024,
   /** KV cache for 32 users with 8k-token conversations, BF16. */
   kv32x8kGB: round((kvBytesPerToken(l8, 'bf16') * 8192 * 32) / 1e9, 1),

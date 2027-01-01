@@ -4,7 +4,6 @@ import { ALL_MODULES, TRACKS, moduleHref } from '@/content/curriculum'
 import { HeroArt, HeroArtCompact } from '@/components/ui/HeroArt'
 import { CorePath } from '@/components/ui/CorePath'
 import { progress, useProgress } from '@/lib/progress/store'
-import { cardStates, dueCards } from '@/lib/review'
 import { currentStreak, dayKey, heatmapDays, longestStreak } from '@/lib/progress/streak'
 
 export function Home() {
@@ -17,9 +16,6 @@ export function Home() {
   const nextReady = inferenceModules.find((m) => m.status === 'ready' && !data.completed[m.id])
   const nextPlanned = inferenceModules.find((m) => m.status === 'planned')
   const todays = nextReady ?? nextPlanned
-  const due = dueCards(data.quiz, today)
-  const scheduled = cardStates(data.quiz)
-  const nextDue = scheduled.map((c) => c.dueOn).sort()[0]
   const lessonsDone = Object.keys(data.completed).length
   const answered = new Set(data.quiz.map((a) => `${a.moduleId}::${a.questionId}`)).size
   // First visit: lead with the lesson and the journey; stats appear once there is something to show.
@@ -43,8 +39,8 @@ export function Home() {
         </p>
       </Link>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
-        <section className={`flex flex-col rounded-xl border border-sky-500/30 bg-sky-500/[0.04] p-5 ${isNew ? 'md:col-span-3' : 'md:col-span-2'}`}>
+      <div className="mt-4">
+        <section className="flex flex-col rounded-xl border border-sky-500/30 bg-sky-500/[0.04] p-5">
           <h2 className="text-xs font-semibold tracking-wider text-slate-400 uppercase">Today&rsquo;s lesson</h2>
           {todays ? (
             <>
@@ -52,7 +48,7 @@ export function Home() {
               <p className="mt-1 text-sm text-slate-400">{todays.summary}</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link to={moduleHref(todays)} className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
-                  {todays.status === 'ready' ? `Start (${todays.minutes} min)` : 'See what is coming'}
+                  {todays.status === 'ready' ? 'Let\u2019s get started' : 'See what is coming'}
                 </Link>
               </div>
             </>
@@ -69,26 +65,6 @@ export function Home() {
             </p>
           )}
         </section>
-
-        {!isNew && <section className="flex flex-col rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/[0.04] p-5">
-          <h2 className="text-xs font-semibold tracking-wider text-slate-400 uppercase">Due for review</h2>
-          <p className="mt-2 font-mono text-4xl text-slate-50">
-            {due.length}
-            <span className="ml-2 text-base text-slate-500">{due.length === 1 ? 'card' : 'cards'}</span>
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            {scheduled.length === 0
-              ? 'Quiz answers come back on a schedule: 1, 2, 4, 7, 15, then 30 days.'
-              : due.length === 0
-                ? `Nothing due. Next card on ${nextDue}.`
-                : `${scheduled.length} cards in rotation.`}
-          </p>
-          {due.length > 0 && (
-            <Link to="/review" className="mt-auto rounded-lg bg-fuchsia-500 px-4 py-2 text-center text-sm font-semibold text-slate-950 hover:bg-fuchsia-400">
-              Review now
-            </Link>
-          )}
-        </section>}
       </div>
 
       <CorePath />

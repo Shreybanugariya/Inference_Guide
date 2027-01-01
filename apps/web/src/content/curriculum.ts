@@ -8,6 +8,7 @@
 export type TrackId = 'inference' | 'hardware' | 'finetune' | 'ddia'
 export type ModuleStatus = 'ready' | 'planned'
 
+/** The nine stops of the /journey page. */
 export type JourneyStation =
   | 'prompt'
   | 'template'
@@ -19,26 +20,12 @@ export type JourneyStation =
   | 'detok'
   | 'loop'
 
-export type HardwareStation =
-  | 'storage'
-  | 'host'
-  | 'pcie'
-  | 'hbm'
-  | 'l2'
-  | 'sm'
-  | 'tensor'
-  | 'nvlink'
-  | 'network'
-
 export interface Module {
   slug: string
   title: string
   summary: string
   minutes: number
   status: ModuleStatus
-  /** Highlight on the PipelineMap strip. */
-  journey?: JourneyStation[]
-  hardware?: HardwareStation[]
   prereqs?: string[] // "track/slug"
   /** Which of the owner's original questions this answers. */
   covers?: string
@@ -74,18 +61,14 @@ export const TRACKS: Track[] = [
     parts: [
       {
         id: 'S',
-        title: 'Start here: the basics',
+        title: 'Get started',
         modules: [
-          p('primer', 'Inference in plain words: the core ideas', '28 ideas in plain language, from open weights and the KV cache to batching, parallelism, and goodput, plus how Claude, GPT, and Gemini expose them. One analogy each, a picture and a real number where they help, then all of them on one request path.', 50, {
+          p('primer', 'Inference in plain words: the core ideas', '32 ideas in plain language, in order from the basics: inference, tokens, and weights, then the KV cache, batching, parallelism, and goodput, plus how Claude, GPT, and Gemini expose them. One everyday picture each, a diagram and a real number where they help, then all of them on one animated request.', 50, {
             status: 'ready',
-            journey: ['prompt', 'blocks', 'loop'],
-            hardware: ['hbm', 'nvlink'],
             covers: 'The vocabulary every later lesson uses',
           }),
           p('nn-basics', 'What a neural network actually is', 'A neuron, weights, a layer as one matrix multiply, activation functions, and backprop at a glance. Where the neural network sits inside an LLM.', 30, {
             status: 'ready',
-            journey: ['embed', 'blocks', 'lmhead'],
-            hardware: ['tensor'],
             covers: 'Where neural networks come into play',
           }),
           p('training-vs-inference', 'Training vs inference', 'Forward pass only vs forward plus backward. Gradients, optimizer state, and stored activations: why mixed-precision training with Adam needs about 16 bytes per parameter vs 2 for BF16 inference.', 25, {
@@ -99,14 +82,10 @@ export const TRACKS: Track[] = [
         modules: [
           p('memory-math', 'How much GPU memory does an LLM need?', 'Count parameters from config.json, turn them into bytes, and size the KV cache. The arithmetic every later lesson builds on.', 25, {
             status: 'ready',
-            journey: ['embed', 'blocks', 'lmhead'],
-            hardware: ['hbm'],
             covers: 'Item 8 (why long prompts eat memory even when weights are quantized), first pass',
           }),
           p('request-lifecycle', 'The life of a request in a production stack', 'From your browser through the API server, KV-aware router, prefill pool, KV transfer, and decode pool, back to a token stream. Where every technique lives and where the milliseconds go.', 35, {
             status: 'ready',
-            hardware: ['hbm', 'nvlink', 'network'],
-            journey: ['prompt', 'loop'],
             covers: 'Item 1 (how inference works behind the scenes), system view',
           }),
         ],
@@ -116,39 +95,27 @@ export const TRACKS: Track[] = [
         title: 'B. Text to vectors',
         modules: [
           p('tokenization', 'Tokenization: text to token IDs', 'BPE merge by merge, real tokenizers in the browser, why non-English and code cost more tokens, special tokens and chat templates.', 30, {
-            journey: ['template', 'tokenize'],
             covers: 'Item 9',
           }),
           p('embeddings', 'The embedding matrix', 'Token ID as a row index into a learned [vocab x d_model] table. Lookup is indexing, not multiplication. Weight tying.', 25, {
-            journey: ['embed'],
             prereqs: ['inference/tokenization'],
             covers: 'Item 10',
           }),
-          p('positions-rope', 'Positions and RoPE', 'Why attention needs position, absolute vs rotary, and why relative distance survives the dot product.', 25, {
-            journey: ['blocks'],
-          }),
+          p('positions-rope', 'Positions and RoPE', 'Why attention needs position, absolute vs rotary, and why relative distance survives the dot product.', 25),
         ],
       },
       {
         id: 'C',
         title: 'C. Inside the model',
         modules: [
-          p('attention', 'Attention step by step', 'Q, K, V projections, scores, causal mask, softmax, weighted sum, multi-head split. Hover every number.', 35, {
-            journey: ['blocks'],
-          }),
-          p('transformer-block', 'The transformer block and the residual stream', 'RMSNorm, attention, MLP, residual adds. Tensor shapes at every arrow for a real model.', 30, {
-            journey: ['blocks'],
-          }),
-          p('mlp-moe', 'MLP, SwiGLU, and Mixture of Experts', 'Where most parameters live, and how a router sends each token to its top-k experts.', 30, {
-            journey: ['blocks'],
-          }),
+          p('attention', 'Attention step by step', 'Q, K, V projections, scores, causal mask, softmax, weighted sum, multi-head split. Hover every number.', 35),
+          p('transformer-block', 'The transformer block and the residual stream', 'RMSNorm, attention, MLP, residual adds. Tensor shapes at every arrow for a real model.', 30),
+          p('mlp-moe', 'MLP, SwiGLU, and Mixture of Experts', 'Where most parameters live, and how a router sends each token to its top-k experts.', 30),
           p('logits-sampling', 'Logits and sampling', 'LM head to vocabulary scores, softmax by hand, temperature, top-k, top-p, min-p, and the weighted random draw on a 0-to-1 line. Seeds and why temperature 0 still varies.', 25, {
             status: 'ready',
-            journey: ['lmhead', 'sample', 'detok'],
           }),
           p('generation-loop', 'The generation loop: input, reasoning and output tokens', 'One request as a growing sequence: input read in one prefill pass, hidden reasoning and visible answer tokens written one decode pass each. Stop conditions, and what each part costs in time, KV cache and money, with Claude Opus 5.5 and GPT-6.3 Astra.', 25, {
             status: 'ready',
-            journey: ['loop', 'detok'],
             prereqs: ['inference/logits-sampling'],
           }),
         ],
@@ -157,22 +124,12 @@ export const TRACKS: Track[] = [
         id: 'D',
         title: 'D. Performance fundamentals',
         modules: [
-          p('flops-and-bytes', 'Counting FLOPs and bytes per token', 'The 2N FLOPs rule, attention FLOPs vs context length, bytes read per token. Back-of-envelope math for interviews.', 30, {
-            journey: ['blocks'],
-            hardware: ['hbm', 'tensor'],
-          }),
-          p('roofline', 'Arithmetic intensity and the roofline', 'FLOPs per byte decides whether you wait on math or on memory. A live roofline you will reuse everywhere.', 30, {
-            hardware: ['hbm', 'tensor'],
-          }),
+          p('flops-and-bytes', 'Counting FLOPs and bytes per token', 'The 2N FLOPs rule, attention FLOPs vs context length, bytes read per token. Back-of-envelope math for interviews.', 30),
+          p('roofline', 'Arithmetic intensity and the roofline', 'FLOPs per byte decides whether you wait on math or on memory. A live roofline you will reuse everywhere.', 30),
           p('prefill', 'Prefill: reading your prompt (compute-bound)', 'A 10,000-word document becomes one big matrix-matrix multiply across Tensor Cores. Why more FLOPS means lower time to first token.', 35, {
-            journey: ['tokenize', 'embed', 'blocks'],
-            hardware: ['tensor', 'sm'],
             covers: 'Item 4',
           }),
-          p('decode', 'Decode: one token at a time (memory-bound)', 'Every new token re-reads all weights from HBM. Why tokens per second tracks memory bandwidth, and why batching helps.', 30, {
-            journey: ['loop'],
-            hardware: ['hbm'],
-          }),
+          p('decode', 'Decode: one token at a time (memory-bound)', 'Every new token re-reads all weights from HBM. Why tokens per second tracks memory bandwidth, and why batching helps.', 30),
           p('latency-metrics', 'Latency and throughput metrics', 'TTFT, TPOT, inter-token latency, end-to-end latency, throughput, goodput. Percentiles, not averages.', 20),
         ],
       },
@@ -181,13 +138,10 @@ export const TRACKS: Track[] = [
         title: 'E. The KV cache',
         modules: [
           p('kv-cache', 'How the KV cache works', 'Why we cache K and V, how it grows per token per layer, and why quantizing weights does not shrink it.', 35, {
-            journey: ['blocks', 'loop'],
-            hardware: ['hbm'],
             prereqs: ['inference/memory-math', 'inference/attention'],
             covers: 'Item 8',
           }),
           p('gqa-mqa-mla', 'MHA vs MQA vs GQA vs MLA', 'Sharing or compressing K and V across heads. Bytes per token for each, on the same model. DeepSeek MLA latent cache.', 35, {
-            journey: ['blocks'],
             prereqs: ['inference/kv-cache'],
             covers: 'Item 8.1',
           }),
@@ -198,23 +152,16 @@ export const TRACKS: Track[] = [
           p('kv-eviction', 'KV cache eviction: StreamingLLM, H2O, attention sinks', 'Dropping or keeping tokens once the cache is full. Why the first tokens act as attention sinks, and how this differs from a sliding window.', 25, {
             prereqs: ['inference/kv-cache'],
           }),
-          p('kv-offload-quant', 'KV cache quantization and offloading', 'FP8 KV cache, offloading to CPU memory or SSD, and the bandwidth cost of bringing it back.', 25, {
-            hardware: ['hbm', 'pcie', 'host'],
-          }),
+          p('kv-offload-quant', 'KV cache quantization and offloading', 'FP8 KV cache, offloading to CPU memory or SSD, and the bandwidth cost of bringing it back.', 25),
         ],
       },
       {
         id: 'F',
         title: 'F. GPU kernels for inference',
         modules: [
-          p('gpu-execution-model', 'The GPU execution model', 'Grids, blocks, warps, SMs, occupancy, and how a kernel launch maps onto hardware.', 30, {
-            hardware: ['sm', 'tensor', 'l2'],
-          }),
-          p('matmul-tiling', 'Matrix multiply: GEMM vs GEMV and tiling', 'Why prefill is GEMM and decode is GEMV. Tiles through shared memory into Tensor Cores.', 35, {
-            hardware: ['sm', 'tensor', 'hbm'],
-          }),
+          p('gpu-execution-model', 'The GPU execution model', 'Grids, blocks, warps, SMs, occupancy, and how a kernel launch maps onto hardware.', 30),
+          p('matmul-tiling', 'Matrix multiply: GEMM vs GEMV and tiling', 'Why prefill is GEMM and decode is GEMV. Tiles through shared memory into Tensor Cores.', 35),
           p('flash-attention', 'FlashAttention', 'Tiling attention so the score matrix never touches HBM. Online softmax, step by step.', 35, {
-            hardware: ['sm', 'hbm'],
             prereqs: ['inference/attention', 'inference/roofline'],
           }),
           p('fusion-cuda-graphs', 'Kernel fusion and CUDA graphs', 'Fewer launches, fewer round trips to HBM. Why small-batch decode is launch-bound.', 25),
@@ -237,13 +184,9 @@ export const TRACKS: Track[] = [
         id: 'H',
         title: 'H. Decoding faster',
         modules: [
-          p('speculative-decoding', 'Speculative decoding', 'A draft model proposes, the target verifies in one pass, and the output distribution stays exact.', 30, {
-            journey: ['sample', 'loop'],
-          }),
+          p('speculative-decoding', 'Speculative decoding', 'A draft model proposes, the target verifies in one pass, and the output distribution stays exact.', 30),
           p('medusa-eagle', 'Self-speculation: Medusa, EAGLE, n-gram lookup', 'Extra heads or feature-level drafts instead of a separate model. Acceptance rate math.', 25),
-          p('structured-output', 'Structured output and constrained decoding', 'Masking logits with a grammar so JSON is always valid, and what it costs.', 20, {
-            journey: ['sample'],
-          }),
+          p('structured-output', 'Structured output and constrained decoding', 'Masking logits with a grammar so JSON is always valid, and what it costs.', 20),
         ],
       },
       {
@@ -252,18 +195,14 @@ export const TRACKS: Track[] = [
         modules: [
           p('continuous-batching', 'Static vs continuous batching', 'Requests join and leave a running batch each step. Why this was the biggest serving win.', 30),
           p('scheduling-chunked-prefill', 'Scheduling and chunked prefill', 'Mixing prefill and decode in one step, preemption, and the TTFT vs TPOT tension.', 30),
-          p('disaggregated-serving', 'Disaggregated prefill and decode', 'Separate GPU pools for compute-bound prefill and memory-bound decode, and moving the KV cache between them.', 30, {
-            hardware: ['nvlink', 'network'],
-          }),
+          p('disaggregated-serving', 'Disaggregated prefill and decode', 'Separate GPU pools for compute-bound prefill and memory-bound decode, and moving the KV cache between them.', 30),
           p('multi-lora-serving', 'Serving many LoRA adapters', 'One base model, hundreds of adapters, batched together.', 20),
           p('moe-inference', 'Serving Mixture-of-Experts models', 'Expert parallelism, all-to-all traffic, load imbalance.', 30),
           p('long-context', 'Long-context inference', 'Sliding window, context parallelism, ring attention, and the memory math at 1M tokens.', 30),
           p('kv-aware-routing', 'Routing across replicas', 'KV-cache-aware load balancing (llm-d, NVIDIA Dynamo), prefix-affinity routing, autoscaling signals, and cold starts.', 30, {
             prereqs: ['inference/prefix-caching'],
           }),
-          p('model-loading', 'Model formats and fast loading', 'safetensors vs pickle, memory-mapping, sharded checkpoints, and what it takes to load a model from the Hub in seconds instead of minutes.', 25, {
-            hardware: ['storage', 'host', 'pcie', 'hbm'],
-          }),
+          p('model-loading', 'Model formats and fast loading', 'safetensors vs pickle, memory-mapping, sharded checkpoints, and what it takes to load a model from the Hub in seconds instead of minutes.', 25),
           p('serving-engines', 'Serving engines compared', 'vLLM, SGLang, TensorRT-LLM, llama.cpp, Ollama: what each optimizes and when to pick it.', 25),
           p('local-inference', 'Local inference: GGUF, llama.cpp, MLX', 'Running models on laptops and Apple Silicon, quantized formats, and their limits.', 25, {
             prereqs: ['hardware/apple-silicon'],
@@ -274,12 +213,8 @@ export const TRACKS: Track[] = [
         id: 'J',
         title: 'J. Workloads',
         modules: [
-          p('reasoning-models', 'Serving reasoning models', 'Serving-side view of thinking tokens: decode-dominated batches, KV cache held by long reasoning, scheduling and routing for reasoning effort. Builds on the generation loop.', 25, {
-            journey: ['loop'],
-          }),
-          p('multimodal-inference', 'Multimodal inference', 'A vision encoder turns an image into hundreds of tokens. What that does to prefill time, the KV cache, and cost.', 25, {
-            journey: ['tokenize', 'embed'],
-          }),
+          p('reasoning-models', 'Serving reasoning models', 'Serving-side view of thinking tokens: decode-dominated batches, KV cache held by long reasoning, scheduling and routing for reasoning effort. Builds on the generation loop.', 25),
+          p('multimodal-inference', 'Multimodal inference', 'A vision encoder turns an image into hundreds of tokens. What that does to prefill time, the KV cache, and cost.', 25),
           p('offline-batch-inference', 'Offline and batch inference', 'Batch APIs and throughput-only jobs: no latency target, huge batches, and very different hardware math.', 20),
           p('rag-serving', 'RAG in the inference path', 'Embedding models, vector search, and rerankers before the LLM call: their latency budget and how to serve them.', 25),
         ],
@@ -293,12 +228,9 @@ export const TRACKS: Track[] = [
           }),
           p('parallelism', 'Splitting a model across GPUs', 'Tensor parallelism step by step on Llama 3.1 70B (columns, rows, two all-reduces per layer), plus pipeline, expert, and data parallelism.', 40, {
             status: 'ready',
-            hardware: ['nvlink', 'network'],
             covers: 'Item 5',
           }),
-          p('collectives', 'Collectives: all-reduce, all-gather, all-to-all', 'Ring all-reduce chunk by chunk, NCCL, and the bandwidth each needs.', 30, {
-            hardware: ['nvlink', 'network'],
-          }),
+          p('collectives', 'Collectives: all-reduce, all-gather, all-to-all', 'Ring all-reduce chunk by chunk, NCCL, and the bandwidth each needs.', 30),
         ],
       },
       {
@@ -323,19 +255,15 @@ export const TRACKS: Track[] = [
         title: 'A. Single machine',
         modules: [
           p('cpu-vs-gpu', 'CPU vs GPU from the inside', 'Few big cores and deep caches vs thousands of lanes and Tensor Cores. A matmul on each.', 35, {
-            hardware: ['host', 'sm', 'tensor'],
             covers: 'Item 2',
           }),
           p('pcie-data-path', 'Getting data onto the GPU: PCIe', 'Disk to RAM to PCIe to HBM to registers, bandwidth at every hop, model load time by PCIe generation.', 25, {
-            hardware: ['storage', 'host', 'pcie', 'hbm'],
             covers: 'Item 2',
           }),
           p('memory-wall', 'The memory wall', 'Compute grew far faster than memory bandwidth. The memory hierarchy as a pyramid, and idle ALUs waiting for data.', 30, {
-            hardware: ['hbm', 'l2', 'sm'],
             covers: 'Item 2.1',
           }),
           p('mig-streams-mps', 'MIG vs CUDA streams vs MPS', 'Running several models on one GPU: hard partitions vs time sharing. Isolation vs utilization.', 25, {
-            hardware: ['sm', 'hbm'],
             covers: 'Item 7',
           }),
         ],
@@ -348,7 +276,6 @@ export const TRACKS: Track[] = [
             covers: 'Item 3.1',
           }),
           p('grace-hopper', 'NVIDIA Grace Hopper GH200', 'Grace CPU and Hopper GPU joined by NVLink-C2C into one coherent address space.', 30, {
-            hardware: ['host', 'hbm', 'nvlink'],
             covers: 'Item 3.2',
           }),
           p('unified-memory-compare', 'Unified memory compared', 'Physical design, memory pool, bandwidth, and the superpower of each.', 20, {
@@ -361,14 +288,12 @@ export const TRACKS: Track[] = [
         title: 'C. Many GPUs',
         modules: [
           p('nvlink-nvswitch', 'NVLink and NVSwitch', 'PCIe-only vs NVLink boards, how NVSwitch chips wire 8 GPUs, rack-scale NVLink domains.', 35, {
-            hardware: ['nvlink'],
             covers: 'Item 6, 6.1',
           }),
           p('gpu-generations', 'Hopper, Blackwell, Rubin', 'What changed each generation: Tensor Cores, HBM, NVLink, low-precision formats. Specs verified against NVIDIA sources.', 30, {
             covers: 'Item 6',
           }),
           p('infiniband-rdma', 'InfiniBand, RoCE, and RDMA', 'NICs writing straight into remote memory, GPUDirect RDMA, scale-up vs scale-out networks.', 30, {
-            hardware: ['network'],
             covers: 'Item 6.2',
           }),
           p('what-is-h100', 'What an H100 or B200 actually is', 'The chip vs SXM and PCIe cards vs HGX boards vs DGX systems.', 15, {
