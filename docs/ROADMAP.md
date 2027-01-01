@@ -46,7 +46,7 @@ Llama 3.1 8B and a prefill / decode toggle. Later: a hardware overlay (where eac
 |----|------|--------|
 | 0.1 | pnpm workspace, Vite + React + TS + Tailwind v4 + MDX + KaTeX + Shiki, ESLint, Prettier, Vitest, Playwright | done |
 | 0.2 | `content/curriculum.ts` registry, sidebar, `/:track` and `/:track/:slug` routes | done |
-| 0.3 | Lesson components: `PipelineMap`, `ShapeTag`, `RangeKnob`, `SelectKnob`, `Calculator`, `Callout`, `NumbersTable`, `Quiz`, `ExplainBack`, `Sources`, `MarkComplete` | done |
+| 0.3 | Lesson components: `ShapeTag`, `RangeKnob`, `SelectKnob`, `Calculator`, `Callout`, `NumbersTable`, `Quiz`, `ExplainBack`, `Sources`, `MarkComplete` | done |
 | 0.4 | `StepPlayer` (play, step, scrub, speed, caption, keyboard, reduced motion) | done |
 | 0.5 | Progress store behind `ProgressRepository`, localStorage backend, streaks, heatmap, JSON export/import, Today page | done |
 | 0.6 | `lib/colors.ts` concept colors, dark theme | done |
@@ -191,7 +191,7 @@ in where an inference lesson needs them. Fine-tuning and DDIA come after the inf
 
 | # | Module | Status |
 |---|--------|--------|
-| 0 | inference/primer (28 core ideas, closed vs open models, full request path) | done |
+| 0 | inference/primer (32 core ideas ordered basics to advanced, closed vs open models, animated request path) | done |
 | 1 | inference/memory-math | done |
 | 1a | inference/nn-basics | done |
 | 1b | inference/training-vs-inference | next |
@@ -522,6 +522,7 @@ explain-back journal export; OG images; 3D embedding projector.
 | 2026-12-23 | Memory traffic per pass = multiplied weights only (embedding rows are gathered, not read whole) | Charging the full embedding table overstated decode time by 7% | Claude |
 | 2026-12-23 | GPU memory budgets use the driver-reported size (H100: 81,559 MiB = 85.52 GB) x gpu_memory_utilization | vLLM's 0.9 applies to the reported total, not the "80GB" label | Owner, Claude |
 | 2026-12-23 | Every number in prose comes from a lessonNumbers export; no hand-typed figures | Hand-typed numbers drifted after engine fixes | Owner, Claude |
+| 2027-01-01 | Lesson pages no longer show the Journey and Hardware "Where you are" strip (`PipelineMap` and the per-module `hardware` field removed); the side menu has a "Get started" group (primer, journey, basics) and collapsible track sections with a "you are here" marker; Home drops the review card for now | Owner found the UI attention-demanding and the menu hard to place yourself in; review returns later | Owner, Amp |
 
 ## Session log
 
@@ -597,3 +598,4 @@ explain-back journal export; OG images; 3D embedding projector.
   prefill still attends to the cache, embedding table not charged as memory traffic (decode 4.48 ms, 221
   tok/s), batchDecodeCost for batches. Added Llama 3.1 Instruct defaults (temperature 0.6, top-p 0.9) and
   its three end tokens, InfiniBand vs NVLink ratio. 102 unit and 68 Playwright tests pass. Next: Phase 2.
+- 2027-01-01, Amp: Owner UI review. Home: removed the Due for review card, primary button now "Let's get started". Lesson pages: removed the Journey/Hardware strip. Primer rewritten as 32 cards ordered basics to advanced (new: Inference, Tokens with a real cl100k diagram, Weights, GPU memory), restaurant framing removed, "Putting it all together" plays the request animation (RequestFlow compact) and links to /inference/request-lifecycle. Side menu: Get started group plus collapsible tracks (hardware track labelled "Learning about GPUs"). Next: Phase 2 Core path lessons in order.

@@ -30,6 +30,95 @@ const Arrow = ({ d, color = '#64748b' }: { d: string; color?: string }) => (
   </>
 )
 
+export function InferenceViz() {
+  return (
+    <Frame label="Inference: a prompt goes into a trained model whose weights stay fixed, and an answer comes out one token at a time" h={146}>
+      <Box x={6} y={20} w={72} h={48} color={CONCEPT.tokens} />
+      <T x={42} y={41} anchor="middle" size={11} cls="fill-slate-100">your prompt</T>
+      <T x={42} y={57} anchor="middle" size={9.5} cls="fill-slate-400">text goes in</T>
+      <Arrow d="M78 44 H102" />
+      <Box x={104} y={14} w={72} h={60} color={CONCEPT.weights} />
+      <T x={140} y={40} anchor="middle" size={12} cls="fill-slate-100">model</T>
+      <T x={140} y={57} anchor="middle" size={9.5} cls="fill-slate-400">weights fixed</T>
+      <Arrow d="M176 44 H200" />
+      <Box x={202} y={20} w={72} h={48} color={CONCEPT.kvCache} />
+      <T x={238} y={41} anchor="middle" size={11} cls="fill-slate-100">answer</T>
+      <T x={238} y={57} anchor="middle" size={9.5} cls="fill-slate-400">token by token</T>
+      <Box x={6} y={92} w={268} h={44} color={CONCEPT.overhead} o={0.1} dash />
+      <T x={140} y={109} anchor="middle" size={10.5} cls="fill-slate-400">Training: done once, earlier. It sets the weights.</T>
+      <T x={140} y={126} anchor="middle" size={10.5} cls="fill-slate-200">Inference: every request. It only reads them.</T>
+    </Frame>
+  )
+}
+
+/** Real GPT-4 tokenizer (cl100k_base) output for this sentence, checked with gpt-tokenizer. */
+const TOKEN_EXAMPLE: { text: string; id: number }[] = [
+  { text: 'In', id: 644 },
+  { text: 'ference', id: 2251 },
+  { text: ' is', id: 374 },
+  { text: ' unbelie', id: 40037 },
+  { text: 'vably', id: 89234 },
+  { text: ' fast', id: 5043 },
+]
+
+const TOKEN_CHARS = TOKEN_EXAMPLE.reduce((a, t) => a + t.text.length, 0)
+
+export function TokensViz() {
+  return (
+    <Frame label={`"Inference is unbelievably fast" is cut into ${TOKEN_EXAMPLE.length} tokens, each with a number`} h={212}>
+      <T x={10} y={14} size={11.5} cls="fill-slate-100">"Inference is unbelievably fast"</T>
+      <T x={10} y={34} size={10} cls="fill-slate-400">cut into tokens</T>
+      <T x={170} y={34} size={10} cls="fill-slate-400">ID number</T>
+      {TOKEN_EXAMPLE.map((t, i) => (
+        <g key={t.id} transform={`translate(0 ${40 + i * 24})`}>
+          <rect x={10} y={0} width={132} height={20} rx="4" fill={CONCEPT.tokens} fillOpacity={i % 2 ? 0.22 : 0.4} stroke={CONCEPT.tokens} strokeOpacity="0.7" />
+          <T x={18} y={14} size={12} cls="fill-slate-100 font-mono">{`"${t.text}"`}</T>
+          <Arrow d="M146 10 H166" />
+          <rect x={170} y={0} width={64} height={20} rx="4" className="fill-slate-800" stroke="#475569" />
+          <T x={202} y={14} anchor="middle" size={12} cls="fill-slate-200 font-mono">{t.id}</T>
+        </g>
+      ))}
+      <T x={10} y={196} size={11} cls="fill-slate-200">{`${TOKEN_EXAMPLE.length} tokens for ${TOKEN_CHARS} characters`}</T>
+      <T x={10} y={210} size={9.5} cls="fill-slate-500">GPT-4 tokenizer. The model sees only the numbers.</T>
+    </Frame>
+  )
+}
+
+export function WeightsViz() {
+  return (
+    <Frame label={`Weights are billions of learned numbers; Llama 3.1 8B stored in BF16 takes ${PR.bf16GB} GB`} h={140}>
+      <T x={8} y={16} size={10.5} cls="fill-slate-400">a few of the ~8 billion weights</T>
+      {Array.from({ length: 24 }).map((_, i) => (
+        <rect key={i} x={8 + (i % 6) * 22} y={26 + Math.floor(i / 6) * 22} width="18" height="18" rx="3" fill={CONCEPT.weights} fillOpacity={0.25 + (((i * 7) % 5) / 5) * 0.6} />
+      ))}
+      <Arrow d="M146 66 H168" />
+      <T x={174} y={54} size={11} cls="fill-slate-200">8B weights</T>
+      <T x={174} y={70} size={10} cls="fill-slate-400">x 2 bytes each</T>
+      <T x={174} y={88} size={13} color={CONCEPT.weights}>{`${PR.bf16GB} GB`}</T>
+      <T x={8} y={130} size={10} cls="fill-slate-500">Cells are illustrative; size is real.</T>
+    </Frame>
+  )
+}
+
+export function GpuMemoryViz() {
+  const w = 250
+  const scale = w / PR.l70bf16GB
+  const card = PR.gpuMemGB * scale
+  return (
+    <Frame label={`An ${PR.gpuName} has ${PR.gpuMemGB} GB of memory: Llama 3.1 8B (${PR.bf16GB} GB) fits, Llama 3.1 70B (${PR.l70bf16GB} GB) does not`} h={150}>
+      <T x={10} y={16} size={10.5} cls="fill-slate-400">{`One ${PR.gpuName}: ${PR.gpuMemGB} GB`}</T>
+      <rect x={10} y={22} width={card} height={16} rx="3" fill="none" stroke="#94a3b8" strokeDasharray="3 2" />
+      <rect x={10} y={22} width={PR.bf16GB * scale} height={16} rx="3" fill={CONCEPT.weights} fillOpacity="0.85" />
+      <T x={10} y={54} size={10.5} color={CONCEPT.weights}>{`8B model: ${PR.bf16GB} GB, fits`}</T>
+      <rect x={10} y={76} width={card} height={16} rx="3" fill={CONCEPT.weights} fillOpacity="0.85" />
+      <rect x={10 + card} y={76} width={w - card} height={16} rx="3" fill={CONCEPT.danger} fillOpacity="0.8" />
+      <line x1={10 + card} x2={10 + card} y1={70} y2={98} stroke="#94a3b8" />
+      <T x={10} y={110} size={10.5} color={CONCEPT.danger}>{`70B model: ${PR.l70bf16GB} GB, does not fit`}</T>
+      <T x={10} y={138} size={10} cls="fill-slate-500">dashed line = where one GPU's memory ends</T>
+    </Frame>
+  )
+}
+
 export function OpenWeightsViz() {
   return (
     <Frame label="Open weights can be downloaded and run on your own GPU; closed models are only reachable through an API">

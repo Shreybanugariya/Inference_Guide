@@ -24,7 +24,7 @@ export function ConceptCard({ id, n, term, oneLiner, analogy, why, deeper = [], 
           <p className="mt-2 text-[1.02rem] leading-relaxed text-slate-200">{oneLiner}</p>
           <dl className="mt-3 flex flex-col gap-2.5 text-sm leading-relaxed">
             <div className="rounded-lg bg-amber-500/[0.06] px-3 py-2">
-              <dt className="text-[10px] font-semibold tracking-wider text-amber-300 uppercase">In the restaurant</dt>
+              <dt className="text-[10px] font-semibold tracking-wider text-amber-300 uppercase">Think of it as</dt>
               <dd className="mt-0.5 text-slate-300">{analogy}</dd>
             </div>
             <div className="rounded-lg bg-emerald-500/[0.06] px-3 py-2">

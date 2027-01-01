@@ -6,7 +6,6 @@ import { LESSONS } from '@/content/lessons'
 import { LessonContext } from '@/components/lesson/LessonContext'
 import { LessonToc, LessonTocMobile } from '@/components/lesson/LessonToc'
 import { MarkComplete } from '@/components/lesson/MarkComplete'
-import { PipelineMap } from '@/components/lesson/PipelineMap'
 import { mdxComponents } from '@/components/lesson/mdxComponents'
 import { progress, useProgress } from '@/lib/progress/store'
 import { NotFound } from './NotFound'
@@ -61,8 +60,6 @@ export function Lesson() {
             )}
           </div>
 
-          <h2 className="sr-only">Where you are</h2>
-          <PipelineMap journey={mod.journey} hardware={mod.hardware} />
           {Content && <LessonTocMobile articleRef={articleRef} />}
 
           {Content ? (

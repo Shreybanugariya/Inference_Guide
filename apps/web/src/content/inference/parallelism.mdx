@@ -85,7 +85,7 @@ This is why tensor parallelism stays inside one server, where GPUs share NVLink 
   n={1}
   term="Pipeline parallelism"
   oneLiner="Give each GPU a consecutive block of layers. Activations flow from one GPU to the next, like an assembly line."
-  analogy="An assembly line of chefs: the first does steps 1 to 20 of every dish, then passes the tray to the next."
+  analogy="A car factory line: the first station does steps 1 to 20 on every car, then passes it to the next."
   why="GPUs only exchange activations at stage boundaries, so it works over slower links between servers. For one request it adds only the small hand-off between stages; it does not make that token faster either, because the stages run one after another. The real cost is bubbles: stages sit idle while waiting for work, which wastes GPU time and throughput unless many requests keep the pipeline full."
 >
   <PipelineParallelViz />
@@ -96,7 +96,7 @@ This is why tensor parallelism stays inside one server, where GPUs share NVLink 
   n={2}
   term="Expert parallelism"
   oneLiner="In a Mixture-of-Experts model, put different experts on different GPUs and send each token to the GPUs holding the experts its router picked."
-  analogy="Specialist stations in different corners of the kitchen. Each item of an order is carried to the stations it needs and back."
+  analogy="Specialist departments in separate buildings. Each item is sent to the departments it needs, then brought back."
   why="MoE models have far more parameters than any GPU holds, but each token uses only a few experts. The cost is all-to-all traffic in every MoE layer, and load imbalance when many tokens pick the same expert."
   deeper={[{ href: '/inference/moe-inference', label: 'Serving MoE models' }]}
 >
@@ -108,7 +108,7 @@ This is why tensor parallelism stays inside one server, where GPUs share NVLink 
   n={3}
   term="Data parallelism (replicas)"
   oneLiner="Run several full copies of the model (each may itself use tensor parallelism) and spread users across them."
-  analogy="Opening more identical kitchens. They never talk to each other; the host just seats guests at whichever has room."
+  analogy="Opening more branches of the same shop. They never talk to each other; a greeter sends each customer to whichever has room."
   why="Once a model fits, replicas are the simplest way to serve more users, with no communication cost. The router in front of them decides which replica gets each request, which is where KV-aware routing comes in."
   deeper={[{ href: '/inference/kv-aware-routing', label: 'Routing across replicas' }]}
 >

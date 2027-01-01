@@ -108,9 +108,20 @@ test('quiz answers feed the review queue', async ({ page }) => {
   await expect(page.getByText('1 cards in rotation', { exact: false })).toBeVisible()
 })
 
-test('primer: twenty-eight concept cards, internal links use the router', async ({ page }) => {
+test('primer: thirty-two concept cards from basics to advanced, internal links use the router', async ({ page }) => {
   await page.goto('/inference/primer')
-  await expect(page.locator('section[id]').filter({ has: page.locator('h3') })).toHaveCount(28)
+  const cards = page.locator('section[id]').filter({ has: page.locator('h3') })
+  await expect(cards).toHaveCount(32)
+  // Basics first, and KV cache and TTFT/TPOT come before Mixture of Experts.
+  const ids = await cards.evaluateAll((els) => els.map((e) => e.id))
+  expect(ids.slice(0, 2)).toEqual(['inference', 'tokens'])
+  expect(ids.indexOf('kv-cache')).toBeLessThan(ids.indexOf('mixture-of-experts'))
+  expect(ids.indexOf('ttft-tpot')).toBeLessThan(ids.indexOf('mixture-of-experts'))
+  await expect(page.getByText('The restaurant')).toHaveCount(0)
+  await expect(page.getByText('Where you are')).toHaveCount(0)
+  await expect(page.locator('#tokens').getByRole('link', { name: 'guided journey' })).toHaveAttribute('href', '/journey')
+  await expect(page.getByRole('region', { name: 'A request through the serving stack' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /The life of a request in a production stack/ })).toHaveAttribute('href', '/inference/request-lifecycle')
   await page.locator('#prefill-decode').getByRole('link', { name: /guided journey/ }).click()
   await expect(page).toHaveURL(/\/journey$/)
 })
@@ -129,6 +140,29 @@ test('request lifecycle: turning prefix caching off raises TTFT', async ({ page 
   const before = await ttft.textContent()
   await page.getByLabel('Prefix caching + KV-aware routing').uncheck()
   await expect(ttft).not.toHaveText(before ?? '')
+})
+
+test('home: one lesson card with a get-started button, no review card', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('Inference in plain words: the core ideas').first()).toBeVisible()
+  await expect(page.getByText('Due for review')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Let\u2019s get started' }).click()
+  await expect(page).toHaveURL(/\/inference\/primer$/)
+})
+
+test('side menu groups Get started and the tracks, and marks where you are', async ({ page }) => {
+  await page.goto('/journey')
+  const menu = page.getByRole('button', { name: 'Toggle navigation' })
+  if (await menu.isVisible()) await menu.click()
+  const start = page.getByRole('region', { name: 'Get started' })
+  await expect(start.getByRole('link', { name: 'Prompt to output journey' })).toBeVisible()
+  await expect(start.getByRole('link', { name: 'Inference in plain words: the core ideas' })).toBeVisible()
+  await expect(start).toContainText('you are here')
+  // Track sections start collapsed; opening one shows its parts and lessons.
+  await page.getByRole('button', { name: 'Expand Inference engineering' }).click()
+  await page.getByRole('link', { name: 'How much GPU memory does an LLM need?' }).click()
+  await expect(page.getByRole('region', { name: 'Inference engineering' })).toContainText('you are here')
+  await expect(page.getByRole('region', { name: 'Learning about GPUs' })).toBeVisible()
 })
 
 test('home shows the core path with you-are-here', async ({ page }) => {

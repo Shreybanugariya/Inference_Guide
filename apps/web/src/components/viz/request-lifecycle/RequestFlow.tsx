@@ -19,7 +19,8 @@ function Toggle({ on, set, label }: { on: boolean; set: (v: boolean) => void; la
   )
 }
 
-export function RequestFlow() {
+/** `compact` hides the knobs and toggles and plays the lesson's default request: used by the primer. */
+export function RequestFlow({ compact = false }: { compact?: boolean }) {
   const [promptTokens, setPrompt] = useState(6000)
   const [cachedTokens, setCached] = useState(4000)
   const [outputTokens, setOut] = useState(300)
@@ -68,7 +69,7 @@ export function RequestFlow() {
 
   return (
     <div>
-      <div className="not-prose grid gap-4 rounded-xl border border-slate-800 bg-slate-950/60 p-4 sm:grid-cols-2 lg:grid-cols-3">
+      {!compact && <div className="not-prose grid gap-4 rounded-xl border border-slate-800 bg-slate-950/60 p-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-col gap-2">
           <Toggle on={prefixCaching} set={setPrefix} label="Prefix caching + KV-aware routing" />
           <Toggle on={disaggregated} set={setDisagg} label="Disaggregated prefill / decode" />
@@ -81,7 +82,7 @@ export function RequestFlow() {
         {spec && <RangeKnob label="Draft acceptance rate" value={acceptRate} min={0.3} max={0.95} step={0.05} onChange={setAccept} format={(v) => `${Math.round(v * 100)}%`} />}
         <RangeKnob label="TTFT target (SLO)" value={ttftSlo} min={50} max={2000} step={50} onChange={setTtftSlo} format={(v) => `${v} ms`} />
         <RangeKnob label="TPOT target (SLO)" value={tpotSlo} min={2} max={100} step={1} onChange={setTpotSlo} format={(v) => `${v} ms`} />
-      </div>
+      </div>}
 
       <StepPlayer key={`${prefixCaching}-${disaggregated}-${spec}`} steps={steps} label="A request through the serving stack" intervalMs={3000}>
         {(step) => (

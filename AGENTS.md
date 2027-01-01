@@ -84,9 +84,8 @@ the definition of done.
 
 ## Lesson template
 
-The page shell (`pages/Lesson.tsx`) renders the title, summary, prerequisites, the
-`PipelineMap` "Where you are" strip (from the module's `journey` and `hardware` fields),
-and the Mark complete button. The MDX file supplies these sections, in this order:
+The page shell (`pages/Lesson.tsx`) renders the title, summary, prerequisites, and the
+Mark complete button. The MDX file supplies these sections, in this order:
 
 1. **Why it matters**: 2-4 sentences and at least one concrete number.
 2. **Theory**: short paragraphs, defined terms, formulas in KaTeX.

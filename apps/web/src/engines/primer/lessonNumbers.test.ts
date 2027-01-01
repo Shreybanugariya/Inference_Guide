@@ -6,6 +6,9 @@ describe('primer numbers', () => {
     // weights: 8,030,261,248 x 2 B = 16.06 GB; x 0.5 B = 4.02 GB
     expect(PR.bf16GB).toBe(16.06)
     expect(PR.int4GB).toBe(4.02)
+    // 70.553e9 x 2 B = 141.11 GB, which is more than one 80 GB GPU holds
+    expect(PR.l70bf16GB).toBe(141.11)
+    expect(PR.gpuMemGB).toBe(80)
     expect(PR.kvPerTokenKiB).toBe(128)
     // 131,072 B x 8,192 x 32 = 34.36 GB
     expect(PR.kv32x8kGB).toBe(34.4)
